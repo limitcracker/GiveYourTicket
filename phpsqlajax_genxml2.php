@@ -11,23 +11,16 @@ $xmlStr=str_replace("&",'&amp;',$xmlStr);
 return $xmlStr; 
 } 
 
-// Opens a connection to a MySQL server
-$connection=mysql_connect ($host, $username, $password);
-if (!$connection) {
-  die('Not connected : ' . mysql_error());
-}
-
-// Set the active MySQL database
-$db_selected = mysql_select_db($database, $connection);
-if (!$db_selected) {
-  die ('Can\'t use db : ' . mysql_error());
+$dbc = mysqli_connect($host, $username, $password, $database);
+if (!$dbc) {
+  die('Not connected : ' . mysqli_connect_error());
 }
 
 // Select all the rows in the markers table
 $query = "SELECT * FROM ticket";
-$result = mysql_query($query);
+$result = mysqli_query($dbc, $query);
 if (!$result) {
-  die('Invalid query: ' . mysql_error());
+  die('Invalid query: ' . mysqli_error($dbc));
 }
 
 header("Content-type: text/xml");
@@ -36,7 +29,7 @@ header("Content-type: text/xml");
 echo '<markers>';
 
 // Iterate through the rows, printing XML nodes for each
-while ($row = @mysql_fetch_assoc($result)){
+while ($row = mysqli_fetch_assoc($result)){
   // ADD TO XML DOCUMENT NODE
   echo '<marker ';
   echo 'lat="' . $row['lat'] . '" ';
@@ -47,5 +40,8 @@ while ($row = @mysql_fetch_assoc($result)){
 
 // End XML file
 echo '</markers>';
+
+mysqli_free_result($result);
+mysqli_close($dbc);
 
 ?>
